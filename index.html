@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PATHORA — Education App Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #FDF3E3;
+      --ink: #1B1F5E;
+      --ink-soft: #3D427A;
+      --rose: #DFB1B3;
+      --mint: #A8D2C3;
+      --lavender: #B5A7D6;
+      --sun: #FFD95A;
+      --sky: #A7CCF2;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(#cbd5e1 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      background-color: #f3f5f9;
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Desktop phone frame */
+    .phone-shell {
+      width: 100%;
+      max-width: 410px;
+      height: 844px;
+      max-height: 94vh;
+      background: #111318;
+      border-radius: 46px;
+      padding: 12px;
+      box-shadow:
+        0 28px 65px rgba(15, 23, 42, 0.24),
+        0 0 0 2px rgba(255, 255, 255, 0.7) inset;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-notch {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 148px;
+      height: 28px;
+      background: #111318;
+      border-bottom-left-radius: 18px;
+      border-bottom-right-radius: 18px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .phone-screen {
+      background: var(--cream);
+      border-radius: 36px;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 639px) {
+      body {
+        background: var(--cream);
+      }
+      .desktop-stage {
+        padding: 0 !important;
+        min-height: 100dvh;
+      }
+      .phone-shell {
+        max-width: 100%;
+        width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      .phone-notch {
+        display: none;
+      }
+      .phone-screen {
+        border-radius: 0;
+      }
+    }
+
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+    .scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    .screen-view {
+      display: none;
+      animation: fadeSlide 0.22s ease-out;
+    }
+    .screen-view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tape-badge {
+      background: rgba(223, 177, 179, 0.34);
+      clip-path: polygon(2% 8%, 98% 0%, 100% 92%, 0% 100%);
+    }
+
+    .progress-ring {
+      transition: stroke-dashoffset 0.5s ease;
+    }
+
+    .toast-banner {
+      transform: translateY(-140%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast-banner.show {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle Top Bar on Desktop Only -->
+  <div class="hidden sm:flex fixed top-4 right-4 z-50 items-center gap-2">
+    <button
+      id="toggleNotesBtn"
+      type="button"
+      onclick="toggleNotesDrawer(true)"
+      class="px-3.5 py-2 rounded-full bg-white/95 hover:bg-white text-[#1B1F5E] text-xs font-semibold shadow-md border border-slate-200 flex items-center gap-2 transition cursor-pointer"
+      aria-label="Open Prototype Info and Rubric Notes"
+    >
+      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      Prototype Info / Rubric Notes
+    </button>
+  </div>
+
+  <!-- Main Responsive Stage -->
+  <main class="desktop-stage min-h-screen w-full flex items-center justify-center p-4 sm:p-6">
+    <div class="phone-shell" role="region" aria-label="PATHORA Mobile Prototype">
+      <div class="phone-notch" aria-hidden="true">
+        <span class="w-12 h-1.5 rounded-full bg-slate-700"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-slate-800 ring-1 ring-slate-600"></span>
+      </div>
+
+      <div class="phone-screen">
+        <!-- Toast Notification -->
+        <div
+          id="toast"
+          class="toast-banner fixed sm:absolute top-3 left-3 right-3 z-50 bg-[#1B1F5E] text-white text-xs font-medium px-4 py-3 rounded-2xl shadow-lg flex items-center justify-between gap-3"
+          role="status"
+          aria-live="polite"
+        >
+          <span id="toastText">Ready!</span>
+          <button type="button" onclick="hideToast()" class="text-amber-200 hover:text-white font-bold px-1 cursor-pointer">✕</button>
+        </div>
+
+        <!-- Scrollable Screen Container -->
+        <div id="scrollArea" class="scroll-area px-5 pt-9 sm:pt-11 pb-24">
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 1: ONBOARDING / SPLASH                             -->
+          <!-- ========================================================= -->
+          <section id="screen-onboarding" class="screen-view active text-center">
+            <!-- Decorative Confetti SVG -->
+            <div class="relative pt-2 pb-1">
+              <svg class="w-full h-7 text-amber-400" viewBox="0 0 360 28" fill="none" aria-hidden="true">
+                <path d="M22 6L30 12" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+                <rect x="48" y="4" width="12" height="5" rx="2" transform="rotate(14 48 4)" fill="#38BDF8"/>
+                <rect x="192" y="5" width="11" height="5" rx="2" transform="rotate(25 192 5)" fill="#8B5CF6"/>
+                <path d="M242 12H253M242 16H253" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/>
+                <rect x="292" y="6" width="13" height="6" rx="2" transform="rotate(32 292 6)" fill="#38BDF8"/>
+              </svg>
+
+              <!-- Wordmark -->
+              <h1 class="font-display text-[42px] sm:text-[46px] font-bold tracking-wide leading-none select-none" aria-label="PATHORA">
+                <span class="text-[#F28C18]">P</span><span class="text-[#E56B9A]">A</span><span class="text-[#F5C52B]">T</span><span class="text-[#5CC2B8]">H</span><span class="text-[#69A7EB]">O</span><span class="text-[#6E56CF]">R</span><span class="text-[#F38C7F]">A</span>
+              </h1>
+
+              <div class="inline-block tape-badge px-5 py-1.5 mt-2 rounded-lg">
+                <p class="font-display text-sm font-bold tracking-widest text-[#1B1F5E] uppercase">
+                  Education App
+                </p>
+              </div>
+
+              <p class="mt-2.5 text-[15px] font-semibold text-[#1E2578] leading-snug">
+                Learning for every child, everywhere
+              </p>
+            </div>
+
+            <!-- Illustration Stage -->
+            <div class="relative my-3 flex items-center justify-center">
+              <!-- Puzzle pieces top-right -->
+              <div class="absolute right-1 top-1 text-2xl select-none" aria-hidden="true">🧩</div>
+              <!-- Flower left -->
+              <div class="absolute left-1 bottom-6 text-2xl select-none" aria-hidden="true">🌼</div>
+              <!-- Pencil & Book right -->
+              <div class="absolute right-0 bottom-2 text-2xl select-none" aria-hidden="true">✏️📖</div>
+
+              <!-- Student Illustration SVG -->
+              <svg class="w-48 h-48 drop-shadow-sm" viewBox="0 0 220 220" fill="none" role="img" aria-label="Smiling student holding books with backpack">
+                <circle cx="110" cy="112" r="84" fill="#FFF8EC"/>
+                <!-- Backpack -->
+                <rect x="46" y="106" width="44" height="72" rx="18" fill="#5BA8A0"/>
+                <path d="M62 152C62 148 67 148 68 152C69 148 74 148 74 152C74 157 68 161 68 161C68 161 62 157 62 152Z" fill="#F28C9C"/>
+                <!-- Cardigan / Jacket -->
+                <path d="M64 134C64 116 82 106 110 106C138 106 156 116 156 134L164 192H56L64 134Z" fill="#F7C948"/>
+                <path d="M96 108L110 132L124 108" fill="#FFFDF7"/>
+                <!-- Hair Back -->
+                <path d="M63 92C63 58 84 40 110 40C136 40 157 58 157 92V128C157 135 148 138 144 132L138 118H82L76 132C72 138 63 135 63 128V92Z" fill="#5B3A29"/>
+                <!-- Face -->
+                <ellipse cx="110" cy="84" rx="34" ry="36" fill="#F1C29B"/>
+                <!-- Bangs -->
+                <path d="M76 80C78 58 94 49 112 50C128 51 141 60 144 79C135 71 124 68 112 72C100 68 87 72 76 80Z" fill="#5B3A29"/>
+                <!-- Eyes -->
+                <circle cx="96" cy="86" r="5.5" fill="#231F20"/>
+                <circle cx="94.2" cy="84" r="1.8" fill="#FFFFFF"/>
+                <circle cx="124" cy="86" r="5.5" fill="#231F20"/>
+                <circle cx="122.2" cy="84" r="1.8" fill="#FFFFFF"/>
+                <!-- Cheeks & Smile -->
+                <ellipse cx="87" cy="95" rx="5.5" ry="3" fill="#F39CA8" opacity="0.75"/>
+                <ellipse cx="133" cy="95" rx="5.5" ry="3" fill="#F39CA8" opacity="0.75"/>
+                <path d="M101 98C105 104 115 104 119 98" stroke="#4A2E20" stroke-width="3" stroke-linecap="round"/>
+                <!-- Books Held -->
+                <rect x="82" y="138" width="58" height="44" rx="6" fill="#8D99AE"/>
+                <rect x="87" y="143" width="48" height="34" rx="4" fill="#FFFDF7"/>
+                <rect x="94" y="132" width="48" height="36" rx="5" fill="#E8A598"/>
+                <rect x="99" y="136" width="38" height="28" rx="3" fill="#FFF8EC"/>
+              </svg>
+            </div>
+
+            <!-- Welcome Copy -->
+            <h2 class="font-display text-2xl font-bold text-[#1B1F5E]">
+              Welcome to PATHORA!
+            </h2>
+            <p class="mt-1.5 text-sm font-semibold text-[#2E3588] leading-relaxed max-w-[310px] mx-auto">
+              Free lessons, safe spaces &amp; brighter futures for refugee children.
+            </p>
+
+            <div class="mt-3 text-lg tracking-wider select-none" aria-hidden="true">
+              🧒🏽👧🏼👦🏻👧🏾👦🏿
+            </div>
+
+            <!-- Primary & Secondary CTAs -->
+            <div class="mt-4 space-y-3 max-w-[320px] mx-auto">
+              <button
+                type="button"
+                onclick="navigateTo('home', 'Welcome back, Amina!')"
+                class="w-full py-3.5 px-6 rounded-full bg-[#D8A5A8] hover:bg-[#CC9498] active:scale-[0.99] text-white font-display text-xl font-semibold shadow-md flex items-center justify-center gap-3 transition cursor-pointer"
+              >
+                <span>Get Started</span>
+                <span aria-hidden="true">→</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="openAccountModal()"
+                class="w-full py-3 px-6 rounded-full bg-[#EFECE8] hover:bg-[#E5E0DA] text-[#1B1F5E] font-semibold text-sm flex items-center justify-center gap-2 border border-stone-300/70 transition cursor-pointer"
+              >
+                <span>I already have an account</span>
+                <span class="text-[#D96B7C]" aria-hidden="true">♡</span>
+              </button>
+            </div>
+
+            <!-- Rainbow accent -->
+            <div class="mt-5 flex justify-end pr-2 text-2xl select-none" aria-hidden="true">
+              🌈
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 2: HOME SCREEN                                     -->
+          <!-- ========================================================= -->
+          <section id="screen-home" class="screen-view">
+            <!-- Header -->
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  onclick="navigateTo('profile')"
+                  class="w-12 h-12 rounded-full bg-[#F7C948] border-2 border-[#1B1F5E]/15 flex items-center justify-center text-2xl shadow-sm shrink-0 cursor-pointer"
+                  aria-label="Open Profile"
+                >
+                  👧🏽
+                </button>
+                <div>
+                  <h2 id="homeGreeting" class="font-display text-2xl font-bold text-[#1B1F5E] leading-tight">
+                    Hi, Amina! 👋
+                  </h2>
+                  <p id="homeSubGreeting" class="text-xs font-semibold text-[#2F6D3C]">
+                    Ready to learn today?
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onclick="openNotificationsModal()"
+                class="relative w-11 h-11 rounded-full bg-white/90 border border-[#1B1F5E]/20 flex items-center justify-center text-lg shadow-sm hover:bg-white transition cursor-pointer"
+                aria-label="Notifications"
+              >
+                🔔
+                <span class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-rose-500"></span>
+              </button>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="mt-4 relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm" aria-hidden="true">🔍</span>
+              <input
+                id="homeSearchInput"
+                type="search"
+                oninput="handleHomeSearch(this.value)"
+                placeholder="Search lessons, games..."
+                class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white border border-[#1B1F5E]/25 text-sm text-[#1B1F5E] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1B1F5E]/30"
+              />
+              <button
+                id="clearHomeSearchBtn"
+                type="button"
+                onclick="clearHomeSearch()"
+                class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#1B1F5E] text-sm font-bold cursor-pointer"
+                aria-label="Clear search"
+              >
+                ✕
+              </button>
+            </div>
+
+            <!-- Live Search Results Dropdown -->
+            <div id="homeSearchResults" class="hidden mt-2 bg-white rounded-2xl border border-[#1B1F5E]/15 p-2 shadow-sm space-y-1"></div>
+
+            <!-- Keep Learning Banner -->
+            <div class="mt-4 rounded-3xl bg-[#A7CCF2] p-4 flex items-center justify-between gap-3 shadow-sm">
+              <div class="min-w-0">
+                <h3 class="font-display text-xl font-bold text-[#1B1F5E] leading-tight">
+                  Keep learning!
+                </h3>
+                <p class="mt-1 text-xs font-bold text-[#1B1F5E]/90 leading-snug">
+                  You earned <span class="underline decoration-amber-500 decoration-2">120 stars</span> this week! ⭐
+                </p>
+                <button
+                  type="button"
+                  onclick="navigateTo('resources', 'Continuing Reading Level 2')"
+                  class="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#D8A5A8] hover:bg-[#CC9498] text-white font-display text-sm font-semibold shadow-sm transition cursor-pointer"
+                >
+                  <span>Continue</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+              <div class="text-5xl shrink-0 select-none" aria-hidden="true">📘✏️</div>
+            </div>
+
+            <!-- Explore Section -->
+            <div class="mt-5 flex items-baseline justify-between">
+              <h3 class="font-display text-xl font-bold text-[#2A2623]">Explore</h3>
+              <button
+                type="button"
+                onclick="navigateTo('resources')"
+                class="text-xs font-bold text-[#1B1F5E] hover:underline cursor-pointer"
+              >
+                See all &gt;
+              </button>
+            </div>
+
+            <!-- Explore 2x2 Grid -->
+            <div class="mt-3 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onclick="navigateTo('resources')"
+                class="rounded-3xl bg-[#D8A9AC] hover:brightness-95 p-4 text-left flex flex-col justify-between min-h-[132px] transition cursor-pointer"
+              >
+                <span class="text-3xl" aria-hidden="true">📖</span>
+                <div>
+                  <div class="font-display text-base font-bold text-[#1B1F5E] leading-tight">My Lessons</div>
+                  <div class="text-xs font-semibold text-[#1B1F5E]/85 mt-0.5">12 topics</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onclick="openActivityModal('Games & Play', 'Interactive word puzzles, colour matching, and offline-friendly memory cards designed for ages 6–12.')"
+                class="rounded-3xl bg-[#A4CFC0] hover:brightness-95 p-4 text-left flex flex-col justify-between min-h-[132px] transition cursor-pointer"
+              >
+                <span class="text-3xl" aria-hidden="true">🎨</span>
+                <div>
+                  <div class="font-display text-base font-bold text-[#1B1F5E] leading-tight">Games &amp; Play</div>
+                  <div class="text-xs font-semibold text-[#1B1F5E]/85 mt-0.5">Fun learning</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onclick="navigateTo('language')"
+                class="rounded-3xl bg-[#B3A4D4] hover:brightness-95 p-4 text-left flex flex-col justify-between min-h-[132px] transition cursor-pointer"
+              >
+                <span class="text-3xl" aria-hidden="true">🌐</span>
+                <div>
+                  <div class="font-display text-base font-bold text-[#1B1F5E] leading-tight">Language Practice</div>
+                  <div id="homeLangSubtitle" class="text-xs font-semibold text-[#1B1F5E]/85 mt-0.5">English</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onclick="navigateTo('support')"
+                class="rounded-3xl bg-[#FFD95A] hover:brightness-95 p-4 text-left flex flex-col justify-between min-h-[132px] transition cursor-pointer"
+              >
+                <span class="text-3xl" aria-hidden="true">💗👥</span>
+                <div>
+                  <div class="font-display text-base font-bold text-[#1B1F5E] leading-tight">My Community</div>
+                  <div class="text-xs font-semibold text-[#1B1F5E]/85 mt-0.5">Friends &amp; stories</div>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 3: EDUCATION CENTRES                               -->
+          <!-- ========================================================= -->
+          <section id="screen-centres" class="screen-view">
+            <div class="flex items-center gap-3">
+              <button
+                type="button"
+                onclick="navigateTo('home')"
+                class="w-10 h-10 rounded-full bg-white border border-[#1B1F5E]/20 flex items-center justify-center font-bold text-[#1B1F5E] shadow-sm cursor-pointer"
+                aria-label="Back to Home"
+              >
+                ←
+              </button>
+              <div>
+                <h2 class="font-display text-2xl font-bold text-[#1B1F5E] leading-tight">Education Centres</h2>
+                <p class="text-xs font-semibold text-[#2F6D3C]">Find a safe learning space near you</p>
+              </div>
+            </div>
+
+            <!-- Location Search -->
+            <div class="mt-4 relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm" aria-hidden="true">🔍</span>
+              <input
+                id="centreSearchInput"
+                type="search"
+                oninput="renderCentres()"
+                placeholder="Search by location..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#1B1F5E]/25 text-sm text-[#1B1F5E] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1B1F5E]/30"
+              />
+            </div>
+
+            <!-- Centres List -->
+            <div id="centresContainer" class="mt-4 space-y-3"></div>
+
+            <!-- Help Card -->
+            <button
+              type="button"
+              onclick="navigateTo('support', 'Opening support to locate a centre')"
+              class="mt-4 w-full rounded-3xl bg-[#CBD9E6] hover:bg-[#BFD0E0] p-4 flex items-center justify-between gap-3 text-left transition cursor-pointer"
+            >
+              <div class="flex items-center gap-3">
+                <span class="text-3xl shrink-0" aria-hidden="true">📍</span>
+                <div>
+                  <div class="font-display text-base font-bold text-[#1B1F5E]">Can't find a centre?</div>
+                  <div class="text-xs font-semibold text-[#1E2578]">Tap for help to find one near you &gt;</div>
+                </div>
+              </div>
+            </button>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 4: LEARNING RESOURCES                              -->
+          <!-- ========================================================= -->
+          <section id="screen-resources" class="screen-view">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  onclick="navigateTo('home')"
+                  class="w-10 h-10 rounded-full bg-white border border-[#1B1F5E]/20 flex items-center justify-center font-bold text-[#1B1F5E] shadow-sm cursor-pointer"
+                  aria-label="Back to Home"
+                >
+                  ←
+                </button>
+                <div>
+                  <h2 class="font-display text-2xl font-bold text-[#1B1F5E] leading-tight">Learning Resources</h2>
+                  <p class="text-xs font-semibold text-[#2F6D3C]">Learn, play &amp; explore at your pace</p>
+                </div>
+              </div>
+              <span class="text-2xl select-none" aria-hidden="true">🐱</span>
+            </div>
+
+            <!-- Progress Card -->
+            <div class="mt-4 rounded-3xl bg-[#E5D7C8] p-4 border border-[#1B1F5E]/10 flex items-center gap-4">
+              <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle cx="50" cy="50" r="38" stroke="#F8F3EC" stroke-width="12" fill="none"/>
+                  <circle
+                    class="progress-ring"
+                    cx="50" cy="50" r="38"
+                    stroke="#6B9E78" stroke-width="12" fill="none"
+                    stroke-dasharray="238.76"
+                    stroke-dashoffset="76.4"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <span class="absolute font-display text-lg font-bold text-[#1B1F5E]">68%</span>
+              </div>
+
+              <div class="flex-1 text-xs font-bold text-[#1B1F5E] space-y-1.5">
+                <div class="font-display text-sm mb-1">My Progress</div>
+                <div class="flex items-center gap-2">
+                  <span class="w-4 h-4 rounded bg-pink-500 text-white flex items-center justify-center text-[10px]">✓</span>
+                  <span>Reading Level 2</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-4 h-4 rounded bg-purple-500 text-white flex items-center justify-center text-[10px]">✓</span>
+                  <span>Maths Level 2</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-4 h-4 rounded bg-sky-500 text-white flex items-center justify-center text-[10px]">✓</span>
+                  <span>English Level 2</span>
+                </div>
+                <p class="text-[11px] font-semibold text-[#1B1F5E]/80 pt-0.5">
+                  You're doing great! Keep going!
+                </p>
+              </div>
+            </div>
+
+            <!-- Popular Resources -->
+            <div class="mt-5 flex items-baseline justify-between">
+              <h3 class="font-display text-xl font-bold text-[#1B1F5E]">Popular Resources</h3>
+              <button
+                type="button"
+                onclick="openActivityModal('All 12 Curriculum Topics', 'Reading, Numeracy, Science, Art, Emotional Wellbeing, and Multilingual Story Packs are available for offline download.')"
+                class="text-xs font-bold text-[#1B1F5E] hover:underline cursor-pointer"
+              >
+                See all &gt;
+              </button>
+            </div>
+
+            <div class="mt-3 space-y-2.5">
+              <button
+                type="button"
+                onclick="openActivityModal('Story Books (24 stories)', 'Illustrated bilingual stories with audio read-aloud support for low-literacy households.')"
+                class="w-full rounded-2xl bg-white hover:bg-slate-50 p-3 flex items-center justify-between shadow-sm border border-[#1B1F5E]/10 transition cursor-pointer"
+              >
+                <div class="flex items-center gap-3 text-left">
+                  <div class="w-11 h-11 rounded-xl bg-[#CFE3D4] flex items-center justify-center text-xl">📗</div>
+                  <div>
+                    <div class="font-bold text-sm text-[#1B1F5E]">Story Books</div>
+                    <div class="text-xs text-slate-600">24 stories</div>
+                  </div>
+                </div>
+                <span class="text-[#1B1F5E] font-bold">&gt;</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="openActivityModal('Worksheets', 'Printable phonics, counting, and handwriting sheets designed for classroom and home kits.')"
+                class="w-full rounded-2xl bg-white hover:bg-slate-50 p-3 flex items-center justify-between shadow-sm border border-[#1B1F5E]/10 transition cursor-pointer"
+              >
+                <div class="flex items-center gap-3 text-left">
+                  <div class="w-11 h-11 rounded-xl bg-[#F4E6B3] flex items-center justify-center text-xl">🧮</div>
+                  <div>
+                    <div class="font-bold text-sm text-[#1B1F5E]">Worksheets</div>
+                    <div class="text-xs text-slate-600">Print &amp; practice</div>
+                  </div>
+                </div>
+                <span class="text-[#1B1F5E] font-bold">&gt;</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="openActivityModal('Videos', 'Short, low-bandwidth animated lessons and songs with captions.')"
+                class="w-full rounded-2xl bg-white hover:bg-slate-50 p-3 flex items-center justify-between shadow-sm border border-[#1B1F5E]/10 transition cursor-pointer"
+              >
+                <div class="flex items-center gap-3 text-left">
+                  <div class="w-11 h-11 rounded-xl bg-[#C7DDF2] flex items-center justify-center text-xl">🌍</div>
+                  <div>
+                    <div class="font-bold text-sm text-[#1B1F5E]">Videos</div>
+                    <div class="text-xs text-slate-600">Lessons &amp; songs</div>
+                  </div>
+                </div>
+                <span class="text-[#1B1F5E] font-bold">&gt;</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="openActivityModal('Activities', 'Guided group games, calm-down breathing cards, and creative prompts.')"
+                class="w-full rounded-2xl bg-white hover:bg-slate-50 p-3 flex items-center justify-between shadow-sm border border-[#1B1F5E]/10 transition cursor-pointer"
+              >
+                <div class="flex items-center gap-3 text-left">
+                  <div class="w-11 h-11 rounded-xl bg-[#F8E7A2] flex items-center justify-center text-xl">💡</div>
+                  <div>
+                    <div class="font-bold text-sm text-[#1B1F5E]">Activities</div>
+                    <div class="text-xs text-slate-600">Fun challenges</div>
+                  </div>
+                </div>
+                <span class="text-[#1B1F5E] font-bold">&gt;</span>
+              </button>
+            </div>
+
+            <!-- Fun Pack Banner -->
+            <button
+              type="button"
+              onclick="openActivityModal('New This Week: Fun Pack', 'Includes 5 origami templates, Arabic-English flashcards, and a star tracker poster.')"
+              class="mt-4 w-full rounded-3xl bg-[#B89AD4] hover:bg-[#AA8AC7] px-5 py-3.5 flex items-center justify-between text-left transition cursor-pointer"
+            >
+              <div>
+                <div class="font-display text-base font-bold text-[#1B1F5E]">New this week!</div>
+                <div class="text-sm font-bold text-[#1B1F5E]">Fun pack →</div>
+              </div>
+              <span class="text-3xl select-none" aria-hidden="true">⭐</span>
+            </button>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 5: LANGUAGE                                        -->
+          <!-- ========================================================= -->
+          <section id="screen-language" class="screen-view">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  onclick="navigateTo('home')"
+                  class="w-10 h-10 rounded-full bg-white border border-[#1B1F5E]/20 flex items-center justify-center font-bold text-[#1B1F5E] shadow-sm cursor-pointer"
+                  aria-label="Back to Home"
+                >
+                  ←
+                </button>
+                <div>
+                  <h2 class="font-display text-2xl font-bold text-[#1B1F5E] leading-tight">Language</h2>
+                  <p class="text-xs font-semibold text-[#2F6D3C]">Choose your language</p>
+                </div>
+              </div>
+              <span class="text-3xl select-none" aria-hidden="true">🌐</span>
+            </div>
+
+            <div id="languageList" class="mt-4 space-y-2.5"></div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 6: CONTACT SUPPORT                                 -->
+          <!-- ========================================================= -->
+          <section id="screen-support" class="screen-view">
+            <div class="flex items-center gap-3">
+              <button
+                type="button"
+                onclick="navigateTo('home')"
+                class="w-10 h-10 rounded-full bg-white border border-[#1B1F5E]/20 flex items-center justify-center font-bold text-[#1B1F5E] shadow-sm cursor-pointer"
+                aria-label="Back to Home"
+              >
+                ←
+              </button>
+              <div>
+                <h2 class="font-display text-2xl font-bold text-[#1B1F5E] leading-tight">Contact Support</h2>
+                <p class="text-xs font-semibold text-[#2F6D3C]">We're here to help you</p>
+              </div>
+            </div>
+
+            <!-- Support Illustration -->
+            <div class="mt-3 rounded-3xl bg-[#F8EBD6] p-3 flex items-center justify-center gap-3">
+              <span class="text-2xl" aria-hidden="true">✏️</span>
+              <div class="w-16 h-16 rounded-full bg-[#F7C948] flex items-center justify-center text-3xl shadow-sm" aria-hidden="true">
+                🧕🏽
+              </div>
+              <div class="px-4 py-2 rounded-2xl bg-[#F4C4A0] text-white font-bold tracking-widest text-sm">
+                •••
+              </div>
+              <span class="text-2xl" aria-hidden="true">✏️</span>
+            </div>
+
+            <!-- Support Options -->
+            <div class="mt-3.5 space-y-2.5">
+              <button
+                type="button"
+                onclick="openChatModal()"
+                class="w-full rounded-2xl bg-white hover:bg-slate-50 p-3 flex items-center gap-3.5 text-left shadow-sm border border-[#1B1F5E]/10 transition cursor-pointer"
+              >
+                <div class="w-11 h-11 rounded-xl bg-[#E99BC0] flex items-center justify-center text-xl">💬</div>
+                <div>
+                  <div class="font-display text-base font-bold text-[#1B1F5E]">Chat with us</div>
+                  <div class="text-xs text-[#2E3588] font-medium">We reply quickly!</div>
+                </div>
+              </button>
+
+              <a
+                href="tel:+601234567"
+                onclick="showToast('Calling +60 123 4567 (Support Line)')"
+                class="w-full rounded-2xl bg-white hover:bg-slate-50 p-3 flex items-center gap-3.5 text-left shadow-sm border border-[#1B1F5E]/10 transition"
+              >
+                <div class="w-11 h-11 rounded-xl bg-[#76C5C3] flex items-center justify-center text-xl">📞</div>
+                <div>
+                  <div class="font-display text-base font-bold text-[#1B1F5E]">Call us</div>
+                  <div class="text-xs text-[#2E3588] font-medium">+60 123 4567</div>
+                </div>
+              </a>
+
+              <a
+                href="mailto:pathora@gmail.com"
+                onclick="showToast('Opening email client for pathora@gmail.com')"
+                class="w-full rounded-2xl bg-white hover:bg-slate-50 p-3 flex items-center gap-3.5 text-left shadow-sm border border-[#1B1F5E]/10 transition"
+              >
+                <div class="w-11 h-11 rounded-xl bg-[#C297D6] flex items-center justify-center text-xl">✉️</div>
+                <div>
+                  <div class="font-display text-base font-bold text-[#1B1F5E]">Email us</div>
+                  <div class="text-xs text-[#2E3588] font-medium">pathora@gmail.com</div>
+                </div>
+              </a>
+
+              <button
+                type="button"
+                onclick="navigateTo('centres', 'Viewing Pathora Centre, Block C')"
+                class="w-full rounded-2xl bg-white hover:bg-slate-50 p-3 flex items-center gap-3.5 text-left shadow-sm border border-[#1B1F5E]/10 transition cursor-pointer"
+              >
+                <div class="w-11 h-11 rounded-xl bg-[#FFD95A] flex items-center justify-center text-xl">📍</div>
+                <div>
+                  <div class="font-display text-base font-bold text-[#1B1F5E]">Visit us</div>
+                  <div class="text-xs text-[#2E3588] font-medium">Pathora Centre, Block C</div>
+                </div>
+              </button>
+            </div>
+
+            <!-- FAQs Accordion -->
+            <div class="mt-4 rounded-2xl bg-[#00A3A6] text-white overflow-hidden shadow-sm">
+              <button
+                type="button"
+                onclick="toggleFaqAccordion()"
+                class="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer"
+                aria-expanded="false"
+                id="faqToggleBtn"
+              >
+                <div>
+                  <div class="font-display text-base font-bold leading-tight">FAQs</div>
+                  <div class="text-xs text-white/95">Quick answers to common questions</div>
+                </div>
+                <span id="faqChevron" class="font-bold text-lg">&gt;</span>
+              </button>
+              <div id="faqPanel" class="hidden px-4 pb-4 space-y-2.5 text-xs bg-[#008C8F]/50 border-t border-white/20 pt-3">
+                <div>
+                  <p class="font-bold">Is PATHORA free for families?</p>
+                  <p class="text-white/95 mt-0.5">Yes. All lessons, worksheets, and centre access are free for refugee children.</p>
+                </div>
+                <div>
+                  <p class="font-bold">Can lessons work offline?</p>
+                  <p class="text-white/95 mt-0.5">Yes. Story packs and worksheets can be cached for low-connectivity areas.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reassurance Banner -->
+            <div class="mt-3 rounded-2xl bg-[#E985A8] px-4 py-3 flex items-center justify-between gap-2 text-[#1B1F5E] shadow-sm">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl" aria-hidden="true">🧕🏽</span>
+                <p class="font-display text-sm font-bold leading-tight">
+                  You are not alone.<br />We are with you always!
+                </p>
+              </div>
+              <span class="text-lg" aria-hidden="true">💛</span>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 7: PROFILE (Bottom Nav Tab)                        -->
+          <!-- ========================================================= -->
+          <section id="screen-profile" class="screen-view">
+            <div class="flex items-center gap-3">
+              <button
+                type="button"
+                onclick="navigateTo('home')"
+                class="w-10 h-10 rounded-full bg-white border border-[#1B1F5E]/20 flex items-center justify-center font-bold text-[#1B1F5E] shadow-sm cursor-pointer"
+                aria-label="Back to Home"
+              >
+                ←
+              </button>
+              <h2 class="font-display text-2xl font-bold text-[#1B1F5E]">Learner Profile</h2>
+            </div>
+
+            <div class="mt-4 rounded-3xl bg-white p-5 border border-[#1B1F5E]/10 shadow-sm text-center">
+              <div class="w-20 h-20 mx-auto rounded-full bg-[#F7C948] flex items-center justify-center text-4xl">👧🏽</div>
+              <h3 class="mt-3 font-display text-xl font-bold text-[#1B1F5E]">Amina Hassan</h3>
+              <p class="text-xs text-slate-600 font-medium">Age 9 • Al-Noor Learning Centre</p>
+
+              <div class="mt-4 grid grid-cols-3 gap-2">
+                <div class="rounded-2xl bg-[#FDF3E3] p-2.5">
+                  <div class="font-display text-lg font-bold text-[#1B1F5E]">120</div>
+                  <div class="text-[11px] text-slate-600">Weekly Stars</div>
+                </div>
+                <div class="rounded-2xl bg-[#FDF3E3] p-2.5">
+                  <div class="font-display text-lg font-bold text-[#1B1F5E]">68%</div>
+                  <div class="text-[11px] text-slate-600">Progress</div>
+                </div>
+                <div class="rounded-2xl bg-[#FDF3E3] p-2.5">
+                  <div class="font-display text-lg font-bold text-[#1B1F5E]">12</div>
+                  <div class="text-[11px] text-slate-600">Topics</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 space-y-2.5">
+              <button
+                type="button"
+                onclick="navigateTo('language')"
+                class="w-full rounded-2xl bg-white p-3.5 flex items-center justify-between text-sm font-bold text-[#1B1F5E] border border-[#1B1F5E]/10 cursor-pointer"
+              >
+                <span>Preferred Language</span>
+                <span id="profileLangValue" class="text-[#2E3588]">English →</span>
+              </button>
+              <button
+                type="button"
+                onclick="navigateTo('support')"
+                class="w-full rounded-2xl bg-white p-3.5 flex items-center justify-between text-sm font-bold text-[#1B1F5E] border border-[#1B1F5E]/10 cursor-pointer"
+              >
+                <span>Guardian &amp; Support Help</span>
+                <span>→</span>
+              </button>
+              <button
+                type="button"
+                onclick="navigateTo('onboarding', 'Returned to onboarding screen')"
+                class="w-full rounded-2xl bg-[#EFECE8] p-3.5 text-sm font-bold text-[#1B1F5E] border border-stone-300 cursor-pointer"
+              >
+                View Welcome / Splash Screen
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Bottom Navigation Bar (Hidden on Onboarding) -->
+        <nav
+          id="bottomNav"
+          class="hidden bg-white/95 backdrop-blur border-t border-[#1B1F5E]/10 px-2 py-2 flex items-center justify-around shrink-0"
+          aria-label="Primary Navigation"
+        >
+          <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-item flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-bold text-[#1B1F5E] cursor-pointer">
+            <span class="text-lg leading-none">🏠</span>
+            <span>Home</span>
+          </button>
+          <button type="button" data-nav="resources" onclick="navigateTo('resources')" class="nav-item flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-semibold text-slate-600 cursor-pointer">
+            <span class="text-lg leading-none">🧠</span>
+            <span>Learn</span>
+          </button>
+          <button type="button" data-nav="centres" onclick="navigateTo('centres')" class="nav-item flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-semibold text-slate-600 cursor-pointer">
+            <span class="text-lg leading-none">🏫</span>
+            <span>Centres</span>
+          </button>
+          <button type="button" data-nav="language" onclick="navigateTo('language')" class="nav-item flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-semibold text-slate-600 cursor-pointer">
+            <span class="text-lg leading-none">🌐</span>
+            <span>Language</span>
+          </button>
+          <button type="button" data-nav="profile" onclick="navigateTo('profile')" class="nav-item flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-semibold text-slate-600 cursor-pointer">
+            <span class="text-lg leading-none">👤</span>
+            <span>Profile</span>
+          </button>
+        </nav>
+
+        <!-- In-App Modal Backdrop -->
+        <div
+          id="appModal"
+          class="hidden fixed sm:absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-4"
+          onclick="if (event.target === this) closeModal()"
+        >
+          <div id="modalCard" class="w-full max-w-sm rounded-3xl bg-[#FDF3E3] p-5 shadow-2xl border border-[#1B1F5E]/15">
+            <div class="flex items-start justify-between gap-3">
+              <h3 id="modalTitle" class="font-display text-xl font-bold text-[#1B1F5E]">Details</h3>
+              <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-white text-[#1B1F5E] font-bold flex items-center justify-center cursor-pointer" aria-label="Close modal">✕</button>
+            </div>
+            <div id="modalBody" class="mt-3 text-sm text-[#1B1F5E]/90 space-y-2.5"></div>
+            <div id="modalFooter" class="mt-4 flex justify-end gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-full bg-[#1B1F5E] text-white text-xs font-bold cursor-pointer">Done</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Non-intrusive Prototype Info / Rubric Notes Drawer -->
+  <aside
+    id="notesDrawer"
+    class="hidden fixed inset-0 z-50 bg-slate-900/40 flex justify-end"
+    onclick="if (event.target === this) toggleNotesDrawer(false)"
+  >
+    <div class="w-full max-w-md bg-white h-full overflow-y-auto p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+        <div>
+          <h2 class="font-display text-xl font-bold text-[#1B1F5E]">STTHK1013 Rubric &amp; Prototype Notes</h2>
+          <p class="text-xs text-slate-500">Interaction Design • PATHORA Prototype</p>
+        </div>
+        <button type="button" onclick="toggleNotesDrawer(false)" class="w-9 h-9 rounded-full bg-slate-100 font-bold text-slate-700 cursor-pointer">✕</button>
+      </div>
+
+      <div class="mt-4 space-y-4 text-sm text-slate-700 leading-relaxed">
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5">
+          <p class="font-bold text-amber-950 text-xs uppercase tracking-wide">Draft Issues Fixed in Code</p>
+          <ul class="mt-1.5 list-disc pl-4 space-y-1 text-xs text-amber-900">
+            <li>Typos fixed: <em>"Eduoation"</em> → Education, <em>"Resouroes"</em> → Resources, <em>"oentre"</em> → centre, <em>"answer"</em> → answers.</li>
+            <li>Bottom nav labels unified across all screens (Home, Learn, Centres, Language, Profile).</li>
+            <li>High-contrast text &amp; accessible tap targets added for mobile usability.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-[#1B1F5E]">Interactive Flows</h3>
+          <ol class="mt-1.5 list-decimal pl-4 space-y-1 text-xs">
+            <li>Onboarding → Home via <strong>Get Started</strong>.</li>
+            <li>Home → Live search, Notifications modal, Continue learning, or 2×2 Explore cards.</li>
+            <li>Centres → Location filter + clickable centre details modal.</li>
+            <li>Resources → Progress ring, resource preview modals, Fun Pack.</li>
+            <li>Language → Live greeting &amp; subtitle updates across Home &amp; Profile.</li>
+            <li>Support → Chat simulator, tel/mailto links, FAQs accordion.</li>
+          </ol>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-[#1B1F5E]">GitHub Pages Tip</h3>
+          <p class="mt-1 text-xs">Upload this file as <code class="px-1.5 py-0.5 bg-slate-100 rounded">index.html</code> to your repository root and enable <strong>Settings → Pages → Deploy from branch</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    // -------------------------------------------------------------------------
+    // State & Data
+    // -------------------------------------------------------------------------
+    const state = {
+      screen: 'onboarding',
+      language: {
+        code: 'en',
+        name: 'English',
+        greeting: 'Hi, Amina! 👋',
+        subGreeting: 'Ready to learn today?'
+      }
+    };
+
+    const CENTRES = [
+      {
+        id: 'al-noor',
+        name: 'Al-Noor Learning Centre',
+        location: 'Block D, Zone 2',
+        status: 'Open Daily',
+        hours: '08:00 AM – 05:00 PM',
+        emoji: '🏫',
+        bg: 'from-amber-200 via-sky-100 to-emerald-100',
+        services: 'Primary literacy, Arabic & English bridge classes, psychosocial play corner.'
+      },
+      {
+        id: 'hope-hub',
+        name: 'Hope Community Hub',
+        location: 'Sector 1',
+        status: 'Mon–Sat',
+        hours: '09:00 AM – 04:00 PM',
+        emoji: '🌿',
+        bg: 'from-emerald-200 via-lime-100 to-amber-100',
+        services: 'Outdoor garden classroom, parent-child reading circles, free meal kit pickup.'
+      },
+      {
+        id: 'sunshine',
+        name: 'Sunshine Classroom',
+        location: 'Block A',
+        status: 'Open Daily',
+        hours: '08:30 AM – 04:30 PM',
+        emoji: '☀️',
+        bg: 'from-yellow-200 via-orange-100 to-rose-100',
+        services: 'Early childhood art therapy, numeracy games, tablet-free activity packs.'
+      }
+    ];
+
+    const LANGUAGES = [
+      { code: 'en', name: 'English', native: 'Start learning', flag: '🇬🇧', greeting: 'Hi, Amina! 👋', subGreeting: 'Ready to learn today?' },
+      { code: 'ar', name: 'Arabic', native: 'العربية', flag: '🇸🇾', greeting: 'مرحباً أمينة! 👋', subGreeting: 'هل أنتِ مستعدة للتعلم اليوم؟' },
+      { code: 'fr', name: 'Français', native: 'French', flag: '🇫🇷', greeting: 'Salut, Amina ! 👋', subGreeting: 'Prête à apprendre aujourd’hui ?' },
+      { code: 'tr', name: 'Türkçe', native: 'Turkish', flag: '🇹🇷', greeting: 'Merhaba, Amina! 👋', subGreeting: 'Bugün öğrenmeye hazır mısın?' },
+      { code: 'uk', name: 'Ukrainian', native: 'українська', flag: '🇺🇦', greeting: 'Привіт, Аміно! 👋', subGreeting: 'Готова вчитися сьогодні?' },
+      { code: 'zh', name: 'Mandarin', native: '中文', flag: '🇨🇳', greeting: '你好，阿米娜！👋', subGreeting: '今天准备好学习了吗？' }
+    ];
+
+    const SEARCH_ITEMS = [
+      { title: 'Reading Level 2', tag: 'Lesson', screen: 'resources' },
+      { title: 'Maths Level 2', tag: 'Lesson', screen: 'resources' },
+      { title: 'Story Books (24 stories)', tag: 'Resource', screen: 'resources' },
+      { title: 'Al-Noor Learning Centre', tag: 'Centre', screen: 'centres' },
+      { title: 'Arabic / العربية', tag: 'Language', screen: 'language' },
+      { title: 'Chat with Support', tag: 'Help', screen: 'support' }
+    ];
+
+    // -------------------------------------------------------------------------
+    // Navigation
+    // -------------------------------------------------------------------------
+    function navigateTo(screenId, toastMessage) {
+      try {
+        document.querySelectorAll('.screen-view').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById('screen-' + screenId);
+        if (!target) return;
+
+        target.classList.add('active');
+        state.screen = screenId;
+
+        const bottomNav = document.getElementById('bottomNav');
+        bottomNav.classList.toggle('hidden', screenId === 'onboarding');
+
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          const isActive = btn.dataset.nav === screenId;
+          btn.classList.toggle('bg-[#FDF3E3]', isActive);
+          btn.classList.toggle('text-[#1B1F5E]', isActive);
+          btn.classList.toggle('font-extrabold', isActive);
+          btn.classList.toggle('text-slate-600', !isActive);
+        });
+
+        document.getElementById('scrollArea').scrollTop = 0;
+
+        if (toastMessage) showToast(toastMessage);
+      } catch (err) {
+        console.error('Navigation error:', err);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Centres Rendering & Filter
+    // -------------------------------------------------------------------------
+    function renderCentres() {
+      const query = (document.getElementById('centreSearchInput')?.value || '').trim().toLowerCase();
+      const container = document.getElementById('centresContainer');
+      if (!container) return;
+
+      const filtered = CENTRES.filter(c =>
+        c.name.toLowerCase().includes(query) || c.location.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="rounded-2xl bg-white p-4 text-center text-xs text-slate-600">No centres match "${escapeHtml(query)}".</div>`;
+        return;
+      }
+
+      const featured = filtered[0];
+      const rest = filtered.slice(1);
+
+      let html = `
+        <button type="button" onclick="openCentreModal('${featured.id}')" class="w-full rounded-3xl overflow-hidden bg-white shadow-sm border border-[#1B1F5E]/10 text-left cursor-pointer">
+          <div class="h-32 bg-gradient-to-r ${featured.bg} flex items-center justify-center text-6xl">${featured.emoji}</div>
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-display text-base font-bold text-[#1B1F5E]">${featured.name}</div>
+              <div class="text-xs text-slate-600">📍 ${featured.location}</div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-[#A4CFC0] text-[#1B1F5E] text-xs font-bold shrink-0">${featured.status}</span>
+          </div>
+        </button>
+      `;
+
+      if (rest.length > 0) {
+        html += `<div class="grid grid-cols-2 gap-3">`;
+        rest.forEach(c => {
+          html += `
+            <button type="button" onclick="openCentreModal('${c.id}')" class="rounded-3xl overflow-hidden bg-white shadow-sm border border-[#1B1F5E]/10 text-left cursor-pointer">
+              <div class="h-24 bg-gradient-to-br ${c.bg} flex items-center justify-center text-4xl">${c.emoji}</div>
+              <div class="p-3">
+                <div class="font-display text-sm font-bold text-[#1B1F5E] leading-tight">${c.name}</div>
+                <div class="text-[11px] text-slate-600 mt-1">📍 ${c.location}</div>
+              </div>
+            </button>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function openCentreModal(id) {
+      const centre = CENTRES.find(c => c.id === id);
+      if (!centre) return;
+      openModal(
+        `${centre.emoji} ${centre.name}`,
+        `
+          <p><strong>Location:</strong> ${centre.location}</p>
+          <p><strong>Hours:</strong> ${centre.status} (${centre.hours})</p>
+          <p class="pt-1">${centre.services}</p>
+        `
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // Languages
+    // -------------------------------------------------------------------------
+    function renderLanguages() {
+      const list = document.getElementById('languageList');
+      if (!list) return;
+
+      list.innerHTML = LANGUAGES.map(lang => {
+        const active = state.language.code === lang.code;
+        return `
+          <button
+            type="button"
+            onclick="selectLanguage('${lang.code}')"
+            class="w-full rounded-full px-4 py-3 flex items-center justify-between transition cursor-pointer border ${
+              active
+                ? 'bg-[#E3C6CE] border-[#1B1F5E]/25 shadow-sm'
+                : 'bg-white border-[#1B1F5E]/10 hover:bg-slate-50'
+            }"
+          >
+            <div class="flex items-center gap-3 text-left">
+              <span class="text-2xl" aria-hidden="true">${lang.flag}</span>
+              <div>
+                <div class="font-display text-sm font-bold text-[#1B1F5E] leading-tight">${lang.name}</div>
+                <div class="text-xs text-[#2E3588] font-medium">${lang.native}</div>
+              </div>
+            </div>
+            ${
+              active
+                ? '<span class="w-7 h-7 rounded-lg bg-[#E985A8] text-white flex items-center justify-center font-bold text-sm">✓</span>'
+                : '<span class="text-[#1B1F5E] font-bold text-base">&gt;</span>'
+            }
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectLanguage(code) {
+      const found = LANGUAGES.find(l => l.code === code);
+      if (!found) return;
+      state.language = found;
+
+      document.getElementById('homeGreeting').textContent = found.greeting;
+      document.getElementById('homeSubGreeting').textContent = found.subGreeting;
+      document.getElementById('homeLangSubtitle').textContent = found.name;
+      document.getElementById('profileLangValue').textContent = `${found.name} →`;
+
+      renderLanguages();
+      showToast(`Language set to ${found.name}`);
+    }
+
+    // -------------------------------------------------------------------------
+    // Search, Modals, FAQ, Toast & Notes Drawer
+    // -------------------------------------------------------------------------
+    function handleHomeSearch(value) {
+      const q = value.trim().toLowerCase();
+      const box = document.getElementById('homeSearchResults');
+      const clearBtn = document.getElementById('clearHomeSearchBtn');
+      clearBtn.classList.toggle('hidden', q.length === 0);
+
+      if (!q) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const matches = SEARCH_ITEMS.filter(item =>
+        item.title.toLowerCase().includes(q) || item.tag.toLowerCase().includes(q)
+      );
+
+      box.innerHTML = matches.length
+        ? matches.map(m => `
+            <button type="button" onclick="clearHomeSearch(); navigateTo('${m.screen}', 'Opened ${m.title}')" class="w-full px-3 py-2 rounded-xl hover:bg-[#FDF3E3] flex items-center justify-between text-xs text-left cursor-pointer">
+              <span class="font-bold text-[#1B1F5E]">${m.title}</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">${m.tag}</span>
+            </button>
+          `).join('')
+        : `<div class="px-3 py-2 text-xs text-slate-500">No lessons or centres found.</div>`;
+
+      box.classList.remove('hidden');
+    }
+
+    function clearHomeSearch() {
+      const input = document.getElementById('homeSearchInput');
+      if (input) input.value = '';
+      document.getElementById('homeSearchResults')?.classList.add('hidden');
+      document.getElementById('clearHomeSearchBtn')?.classList.add('hidden');
+    }
+
+    function openNotificationsModal() {
+      openModal(
+        '🔔 Notifications',
+        `
+          <div class="rounded-2xl bg-white p-3 border border-[#1B1F5E]/10">
+            <p class="font-bold text-xs">Weekly Star Goal Reached!</p>
+            <p class="text-xs text-slate-600 mt-0.5">You earned 120 stars in Reading &amp; Maths.</p>
+          </div>
+          <div class="rounded-2xl bg-white p-3 border border-[#1B1F5E]/10">
+            <p class="font-bold text-xs">Al-Noor Learning Centre</p>
+            <p class="text-xs text-slate-600 mt-0.5">New bilingual story kit available at Block D.</p>
+          </div>
+        `
+      );
+    }
+
+    function openAccountModal() {
+      openModal(
+        'Welcome Back',
+        `
+          <p class="text-xs">Continue as <strong>Amina Hassan</strong> (Learner ID: PTH-204)?</p>
+          <button type="button" onclick="closeModal(); navigateTo('home', 'Signed in as Amina!')" class="mt-2 w-full py-2.5 rounded-full bg-[#D8A5A8] text-white font-bold text-xs cursor-pointer">
+            Continue to Home →
+          </button>
+        `
+      );
+    }
+
+    function openActivityModal(title, description) {
+      openModal(title, `<p class="text-xs leading-relaxed">${description}</p>`);
+    }
+
+    function openChatModal() {
+      openModal(
+        '💬 Support Chat',
+        `
+          <div class="space-y-2 text-xs">
+            <div class="rounded-2xl bg-white p-2.5 border border-[#1B1F5E]/10">
+              <strong>PATHORA Helper:</strong> Salam! How can we support your family or learning centre today?
+            </div>
+            <input id="chatReplyInput" type="text" placeholder="Type a message..." class="w-full px-3 py-2 rounded-xl bg-white border border-[#1B1F5E]/20 text-xs focus:outline-none" />
+            <button type="button" onclick="sendChatReply()" class="w-full py-2 rounded-full bg-[#00A3A6] text-white font-bold cursor-pointer">Send Message</button>
+          </div>
+        `
+      );
+    }
+
+    function sendChatReply() {
+      const input = document.getElementById('chatReplyInput');
+      const val = (input?.value || '').trim();
+      if (!val) {
+        showToast('Please type a message first.');
+        return;
+      }
+      closeModal();
+      showToast('Message sent to PATHORA support team.');
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById('modalTitle').innerHTML = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('appModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('appModal').classList.add('hidden');
+    }
+
+    function toggleFaqAccordion() {
+      const panel = document.getElementById('faqPanel');
+      const btn = document.getElementById('faqToggleBtn');
+      const chevron = document.getElementById('faqChevron');
+      const isOpen = !panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', isOpen);
+      btn.setAttribute('aria-expanded', String(!isOpen));
+      chevron.textContent = isOpen ? '>' : '⌄';
+    }
+
+    function toggleNotesDrawer(open) {
+      document.getElementById('notesDrawer').classList.toggle('hidden', !open);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 2600);
+    }
+
+    function hideToast() {
+      document.getElementById('toast').classList.remove('show');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // Initial render
+    renderCentres();
+    renderLanguages();
+  </script>
+</body>
+</html>

@@ -1,1 +1,0 @@
-# pathora-education-app
